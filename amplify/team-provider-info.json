@@ -1,0 +1,15 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-cs320projectbrysongr-dev-2a3fd-authRole",
+      "UnauthRoleArn": "arn:aws:iam::730335528058:role/amplify-cs320projectbrysongr-dev-2a3fd-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::730335528058:role/amplify-cs320projectbrysongr-dev-2a3fd-authRole",
+      "Region": "us-west-1",
+      "DeploymentBucketName": "amplify-cs320projectbrysongr-dev-2a3fd-deployment",
+      "UnauthRoleName": "amplify-cs320projectbrysongr-dev-2a3fd-unauthRole",
+      "StackName": "amplify-cs320projectbrysongr-dev-2a3fd",
+      "StackId": "arn:aws:cloudformation:us-west-1:730335528058:stack/amplify-cs320projectbrysongr-dev-2a3fd/d09c9cb0-2f4c-11f0-a355-064e41d0d319",
+      "AmplifyAppId": "d3gff3kdo1gefo"
+    }
+  }
+}
