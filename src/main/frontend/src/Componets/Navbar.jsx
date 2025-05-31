@@ -1,26 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import './Navbar.css';
 
 function Navbar() {
     return (
-        <nav
-            style={{
-                position: 'fixed',
-                top: 0,
-                left: 0,
-                width: '100%',
-                background: 'white',
-                borderBottom: '1px solid #ccc',
-                padding: '1rem',
-                zIndex: 1000,
-                display: 'flex',
-                gap: '1rem',
-                justifyContent: 'center',
-            }}
-        >
-            <Link to="/">Home</Link>
-            <Link to="/AlbumPage">Albums</Link>
-            <Link to="/signin">Sign In</Link>
+        <nav className="navbar">
+            <div className="nav-links">
+                <Link to="/"><img src="/assets/Stars1.png" alt="Home" className="nav-icon" /> Home</Link>
+                <Link to="/albums"><img src="/assets/Stars2.png" alt="Albums" className="nav-icon" /> Albums</Link>
+                <Link to="/upload"><img src="/assets/Stars3.png" alt="Upload" className="nav-icon" /> Upload</Link>
+                <Link to="/signin"><img src="/assets/Stars3.png" alt="Sign In" className="nav-icon" /> Sign In</Link>
+            </div>
         </nav>
     );
 }

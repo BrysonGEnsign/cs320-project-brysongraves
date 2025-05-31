@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { API_URL } from "../config.jsx";
+import './App.css';
 
 function App() {
     const [message, setMessage] = useState("");
@@ -22,8 +23,9 @@ function App() {
     }, []);
 
     return (
-        <div style={{ paddingTop: '80px' }}>
-            <h1>Message from the backend:</h1>
+        <div className="page">
+            <h1 className="page-title">✨ Star Album</h1>
+            <h2>Message from the backend:</h2>
             <p>{message}</p>
         </div>
     );

@@ -24,10 +24,9 @@ a:hover {
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+  font-family: sans-serif;
+  background: url('/assets/MilkWay.png') no-repeat center center fixed;
+  background-size: cover;
 }
 
 h1 {

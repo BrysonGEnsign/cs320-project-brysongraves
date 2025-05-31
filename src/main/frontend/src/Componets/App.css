@@ -4,6 +4,22 @@
   padding: 2rem;
   text-align: center;
 }
+.page {
+  padding-top: 120px; /* clears space for navbar */
+  text-align: center;
+  color: white;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.page img {
+  margin-top: 1rem;
+  width: 250px;
+  border-radius: 12px;
+}
 
 .logo {
   height: 6em;
@@ -40,3 +56,50 @@
 .read-the-docs {
   color: #888;
 }
+.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  padding: 1rem 2rem;
+  background-color: #1a202c;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1000;
+}
+
+.nav-links a {
+  margin-left: 1rem;
+  color: white;
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  text-decoration: underline;
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+.home-background {
+  background: url('/assets/MilkWay.png') no-repeat center center;
+  background-size: cover;
+  min-height: 100vh;
+  padding-top: 100px; /* Push down to avoid navbar overlap */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.home-overlay {
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+}
+
+
