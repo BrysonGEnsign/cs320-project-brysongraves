@@ -1,0 +1,24 @@
+{
+  "aws_project_region": "us-west-1",
+  "aws_cognito_identity_pool_id": "us-west-1:d08b6057-9584-457c-a20e-58e9e223edbb",
+  "aws_cognito_region": "us-west-1",
+  "aws_user_pools_id": "us-west-1_uTYn0y2Sw",
+  "aws_user_pools_web_client_id": "767o6v2f0f5hi63553gnd39vc",
+  "oauth": {},
+  "aws_cognito_username_attributes": [],
+  "aws_cognito_social_providers": [],
+  "aws_cognito_signup_attributes": [
+    "EMAIL"
+  ],
+  "aws_cognito_mfa_configuration": "OFF",
+  "aws_cognito_mfa_types": [
+    "SMS"
+  ],
+  "aws_cognito_password_protection_settings": {
+    "passwordPolicyMinLength": 8,
+    "passwordPolicyCharacters": []
+  },
+  "aws_cognito_verification_mechanisms": [
+    "EMAIL"
+  ]
+}

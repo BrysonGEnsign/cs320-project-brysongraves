@@ -10,6 +10,11 @@
       "StackName": "amplify-cs320projectbrysongr-dev-2a3fd",
       "StackId": "arn:aws:cloudformation:us-west-1:730335528058:stack/amplify-cs320projectbrysongr-dev-2a3fd/d09c9cb0-2f4c-11f0-a355-064e41d0d319",
       "AmplifyAppId": "d3gff3kdo1gefo"
+    },
+    "categories": {
+      "auth": {
+        "cs320projectbrysongrf4c104e1": {}
+      }
     }
   }
 }
