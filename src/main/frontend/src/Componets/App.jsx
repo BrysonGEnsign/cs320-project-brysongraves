@@ -8,18 +8,21 @@ import config from '../aws-config';
 Amplify.configure({
     Auth: {
         region: config.region,
-        ...config.credentials
+        userPoolId: config.userPoolId,
+        userPoolWebClientId: config.userPoolWebClientId,
+        identityPoolId: config.identityPoolId
     },
     Storage: {
         S3: {
-            ...config.storage
+            bucket: config.storage.bucket,
+            region: config.storage.region
         }
     },
-
     API: {
         endpoints: config.API.endpoints
     }
 });
+
 
 
 function App() {
