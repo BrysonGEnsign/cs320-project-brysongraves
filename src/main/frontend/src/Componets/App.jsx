@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { API_URL } from "../config.jsx";
 import './App.css';
+import { Amplify } from 'aws-amplify';
+import config from './aws-config';
+
+Amplify.configure(config);
 
 function App() {
     const [message, setMessage] = useState("");

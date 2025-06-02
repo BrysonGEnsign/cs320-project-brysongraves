@@ -8,21 +8,22 @@ const AlbumPage = () => {
     const [photos, setPhotos] = useState([
         {
             id: '1',
-            url: '/photos/photo1.jpg',
-            title: 'Base Photo 1'
+            url: '/assets/Stars1.png',
+            title: 'Star Field 1'
         },
         {
             id: '2',
-            url: '/photos/photo2.jpg',
-            title: 'Base Photo 2'
+            url: '/assets/Stars2.png',
+            title: 'Star Field 2'
         },
         {
             id: '3',
-            url: '/photos/photo3.jpg',
-            title: 'Base Photo 3'
+            url: '/assets/Stars3.png',
+            title: 'Star Field 3'
         }
     ]);
-    const { user } = useAuthenticator();
+
+    const user = { username: 'test-user' }; // temp dummy value
 
     const deletePhotoFromDatabase = async (photoId) => {
         try {

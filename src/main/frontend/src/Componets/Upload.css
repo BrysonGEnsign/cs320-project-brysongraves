@@ -23,3 +23,16 @@
     background-color: #cccccc;
     cursor: not-allowed;
 }
+.photo-name-input {
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    display: block;
+}
+
+.error-message {
+    color: red;
+    margin-top: 0.5rem;
+}
