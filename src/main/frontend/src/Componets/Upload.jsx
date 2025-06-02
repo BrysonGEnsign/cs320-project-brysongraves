@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Storage } from '@aws-amplify/storage';
-import { post } from '@aws-amplify/api';
+import { uploadData, getUrl } from 'aws-amplify/storage';
+import { post } from 'aws-amplify/api';
 import { v4 as uuidv4 } from 'uuid';
 import './Upload.css';
 
@@ -10,13 +10,17 @@ const Upload = ({ onAddPhoto, user }) => {
 
     const savePhotoToDatabase = async (photoDetails) => {
         try {
-            const response = await post('PhotoAPI', '/photos', {
-                body: {
-                    id: photoDetails.id,
-                    url: photoDetails.url,
-                    title: photoDetails.title,
-                    userId: user.username,
-                    timestamp: new Date().toISOString()
+            const response = await post({
+                apiName: 'PhotoAPI',
+                path: '/photos',
+                options: {
+                    body: {
+                        id: photoDetails.id,
+                        url: photoDetails.url,
+                        title: photoDetails.title,
+                        userId: user.username,
+                        timestamp: new Date().toISOString()
+                    }
                 }
             });
             return response;
@@ -40,16 +44,25 @@ const Upload = ({ onAddPhoto, user }) => {
             const key = `photos/${user.username}/${photoId}.${fileExtension}`;
 
             // Upload to S3
-            await Storage.put(key, file, {
-                progressCallback(progress) {
-                    const calculatedProgress = (progress.loaded / progress.total) * 100;
-                    setUploadProgress(calculatedProgress);
-                },
-                contentType: file.type
+            await uploadData({
+                key: key,
+                data: file,
+                options: {
+                    onProgress: ({ transferredBytes, totalBytes }) => {
+                        const calculatedProgress = (transferredBytes / totalBytes) * 100;
+                        setUploadProgress(calculatedProgress);
+                    },
+                    contentType: file.type
+                }
             });
 
             // Get the URL of the uploaded file
-            const url = await Storage.get(key);
+            const { url } = await getUrl({
+                key: key,
+                options: {
+                    validateObjectExistence: true
+                }
+            });
 
             // Save to DynamoDB through API
             await savePhotoToDatabase({
