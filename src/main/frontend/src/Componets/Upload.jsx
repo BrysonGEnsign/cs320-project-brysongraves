@@ -1,135 +1,96 @@
-// Upload.jsx
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Storage } from '@aws-amplify/storage';
+import { post } from '@aws-amplify/api';
+import { v4 as uuidv4 } from 'uuid';
+import './Upload.css';
 
-export default function Upload({ onAddPhoto }) {
-    const [file, setFile] = useState(null);
-    const [photoName, setPhotoName] = useState('');
-    const [albumName, setAlbumName] = useState('');
-    const [error, setError] = useState('');
-    const navigate = useNavigate();
+const Upload = ({ onAddPhoto, user }) => {
+    const [uploading, setUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
 
-    // Only allow JPEG and PNG
-    const allowedTypes = ['image/jpeg', 'image/png'];
-
-    // Helper to check for any whitespace in a string
-    const hasSpace = (str) => /\s/.test(str);
-
-    // Handle file selection
-    const handleFileChange = (e) => {
-        setError('');
-        const selected = e.target.files[0];
-        if (!selected) {
-            setFile(null);
-            return;
-        }
-
-        // Check MIME type
-        if (!allowedTypes.includes(selected.type)) {
-            setError('❌ Listen, I need A JPEG OR PNG, not whatever that was.');
-            setFile(null);
-        } else {
-            setError('');
-            setFile(selected);
+    const savePhotoToDatabase = async (photoDetails) => {
+        try {
+            const response = await post('PhotoAPI', '/photos', {
+                body: {
+                    id: photoDetails.id,
+                    url: photoDetails.url,
+                    title: photoDetails.title,
+                    userId: user.username,
+                    timestamp: new Date().toISOString()
+                }
+            });
+            return response;
+        } catch (error) {
+            console.error('Error saving photo to database:', error);
+            throw error;
         }
     };
 
-    // Upload handler
-    const handleUpload = () => {
-        // Basic form validation
-        if (!file || !photoName.trim() || !albumName.trim()) {
-            setError('❌ All fields (photo, name, and album) are required.');
-            return;
+    const handleFileUpload = async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        try {
+            setUploading(true);
+            setUploadProgress(0);
+
+            // Generate a unique ID for the photo
+            const photoId = uuidv4();
+            const fileExtension = file.name.split('.').pop();
+            const key = `photos/${user.username}/${photoId}.${fileExtension}`;
+
+            // Upload to S3
+            await Storage.put(key, file, {
+                progressCallback(progress) {
+                    const calculatedProgress = (progress.loaded / progress.total) * 100;
+                    setUploadProgress(calculatedProgress);
+                },
+                contentType: file.type
+            });
+
+            // Get the URL of the uploaded file
+            const url = await Storage.get(key);
+
+            // Save to DynamoDB through API
+            await savePhotoToDatabase({
+                id: photoId,
+                url: url,
+                title: file.name,
+            });
+
+            // Update UI through callback
+            onAddPhoto({
+                id: photoId,
+                url: url,
+                title: file.name
+            });
+
+            // Reset the file input
+            event.target.value = '';
+        } catch (error) {
+            console.error('Error uploading file:', error);
+            // Handle error (show error message to user)
+        } finally {
+            setUploading(false);
+            setUploadProgress(0);
         }
-
-        // Disallow any spaces in photoName or albumName
-        if (hasSpace(photoName) || hasSpace(albumName)) {
-            setError('❌ Names cannot contain spaces.');
-            return;
-        }
-
-        // Final type check (extra safety)
-        if (!allowedTypes.includes(file.type)) {
-            setError('❌ Only PNG or JPEG images are allowed.');
-            return;
-        }
-
-        // Create a local URL for preview and pass to parent
-        const newPhoto = {
-            src: URL.createObjectURL(file),
-            name: photoName,    // no trim because we already validated no spaces
-            album: albumName
-        };
-
-        onAddPhoto(newPhoto);
-        navigate('/albums');
     };
-
-    // Determine if the Upload button should be disabled
-    const isUploadDisabled =
-        !file ||
-        !photoName.trim() ||
-        !albumName.trim() ||
-        hasSpace(photoName) ||
-        hasSpace(albumName);
 
     return (
-        <div className="page upload-page">
-            <h2>Upload a Star Photo</h2>
-
-            <div className="form-group">
-                <label htmlFor="photoName">Photo Name:</label>
+        <div className="upload-container">
+            <label className="upload-button" htmlFor="file-upload">
+                {uploading ? `Uploading... ${Math.round(uploadProgress)}%` : 'Upload Photo'}
                 <input
-                    id="photoName"
-                    type="text"
-                    value={photoName}
-                    onChange={(e) => {
-                        setError('');
-                        setPhotoName(e.target.value);
-                    }}
-                    placeholder="Enter a title for this photo"
-                />
-                {hasSpace(photoName) && (
-                    <p className="error-text">❌ Photo name cannot contain spaces.</p>
-                )}
-            </div>
-
-            <div className="form-group">
-                <label htmlFor="albumName">Album Name:</label>
-                <input
-                    id="albumName"
-                    type="text"
-                    value={albumName}
-                    onChange={(e) => {
-                        setError('');
-                        setAlbumName(e.target.value);
-                    }}
-                    placeholder="Enter the album name"
-                />
-                {hasSpace(albumName) && (
-                    <p className="error-text">❌ Album name cannot contain spaces.</p>
-                )}
-            </div>
-
-            <div className="form-group">
-                <label htmlFor="fileInput">Choose Image (PNG or JPEG only):</label>
-                <input
-                    id="fileInput"
+                    id="file-upload"
                     type="file"
-                    accept="image/png, image/jpeg"
-                    onChange={handleFileChange}
+                    accept="image/*"
+                    onChange={handleFileUpload}
+                    disabled={uploading}
+                    style={{ display: 'none' }}
                 />
-            </div>
-
-            {error && <p className="error-text">{error}</p>}
-
-            <button
-                className="btn-upload"
-                onClick={handleUpload}
-                disabled={isUploadDisabled}
-            >
-                Upload
-            </button>
+            </label>
         </div>
     );
-}
+};
+
+export default Upload;
