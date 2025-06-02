@@ -10,7 +10,8 @@ Amplify.configure({
         region: config.region,
         userPoolId: config.userPoolId,
         userPoolWebClientId: config.userPoolWebClientId,
-        identityPoolId: config.identityPoolId
+        identityPoolId: config.identityPoolId,
+        oauth: {}
     },
     Storage: {
         S3: {
