@@ -1,0 +1,10 @@
+{
+  "resourceName": "dynamotable",
+  "tableName": "dynamophototable",
+  "partitionKey": {
+    "fieldName": "id",
+    "fieldType": "string"
+  },
+  "gsi": [],
+  "triggerFunctions": []
+}

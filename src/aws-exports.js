@@ -23,6 +23,22 @@ const awsmobile = {
     },
     "aws_cognito_verification_mechanisms": [
         "EMAIL"
+    ],
+    "aws_user_files_s3_bucket": "cs320projectbrysongrastarphoto2a3fd-dev",
+    "aws_user_files_s3_bucket_region": "us-west-1",
+    "aws_dynamodb_all_tables_region": "us-west-1",
+    "aws_dynamodb_table_schemas": [
+        {
+            "tableName": "dynamophototable-dev",
+            "region": "us-west-1"
+        }
+    ],
+    "aws_cloud_logic_custom": [
+        {
+            "name": "PhotoAPI",
+            "endpoint": "https://nqmqym1t65.execute-api.us-west-1.amazonaws.com/dev",
+            "region": "us-west-1"
+        }
     ]
 };
 

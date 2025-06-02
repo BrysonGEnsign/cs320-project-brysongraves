@@ -9,11 +9,25 @@
       "UnauthRoleName": "amplify-cs320projectbrysongr-dev-2a3fd-unauthRole",
       "StackName": "amplify-cs320projectbrysongr-dev-2a3fd",
       "StackId": "arn:aws:cloudformation:us-west-1:730335528058:stack/amplify-cs320projectbrysongr-dev-2a3fd/d09c9cb0-2f4c-11f0-a355-064e41d0d319",
-      "AmplifyAppId": "d3gff3kdo1gefo"
+      "AmplifyAppId": "d3gff3kdo1gefo",
+      "APIGatewayAuthURL": "https://s3.amazonaws.com/amplify-cs320projectbrysongr-dev-2a3fd-deployment/amplify-cfn-templates/api/APIGatewayAuthStack.json"
     },
     "categories": {
       "auth": {
         "cs320projectbrysongrf4c104e1": {}
+      },
+      "storage": {
+        "BrysonGPhotoStorage": {},
+        "dynamotable": {}
+      },
+      "function": {
+        "PhotoHandlerLambda": {
+          "deploymentBucketName": "amplify-cs320projectbrysongr-dev-2a3fd-deployment",
+          "s3Key": "amplify-builds/PhotoHandlerLambda-3858796b75694e305632-build.zip"
+        }
+      },
+      "api": {
+        "PhotoAPI": {}
       }
     }
   }

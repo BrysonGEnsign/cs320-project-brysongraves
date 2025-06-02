@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "paths": {
+    "/photos": {
+      "name": "/photos",
+      "lambdaFunction": "PhotoHandlerLambda",
+      "permissions": {
+        "setting": "private",
+        "auth": [
+          "create",
+          "read",
+          "update",
+          "delete"
+        ]
+      }
+    }
+  }
+}

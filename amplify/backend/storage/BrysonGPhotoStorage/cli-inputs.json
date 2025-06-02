@@ -1,0 +1,14 @@
+{
+  "resourceName": "BrysonGPhotoStorage",
+  "policyUUID": "f0957a55",
+  "bucketName": "cs320projectbrysongrastarphoto",
+  "storageAccess": "auth",
+  "guestAccess": [],
+  "authAccess": [
+    "CREATE_AND_UPDATE",
+    "READ",
+    "DELETE"
+  ],
+  "triggerFunction": "NONE",
+  "groupAccess": {}
+}
