@@ -1,19 +1,18 @@
-// src/Componets/App.jsx
 import { useEffect, useState } from "react";
 import { API_URL } from "../config.jsx";
 import './App.css';
 
-export default function App() {
+function App() {
     const [message, setMessage] = useState("");
 
     useEffect(() => {
         const fetchMessage = async () => {
             const response = await fetch(`${API_URL}/hello/personalized`, {
-                method: "POST",
+                method: 'POST',
                 headers: {
-                    "Content-Type": "application/json",
+                    'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ first: "", last: "Valued Customer" }),
+                body: JSON.stringify({ first: '', last: 'Valued Customer' })
             });
 
             const text = await response.text();
@@ -25,11 +24,11 @@ export default function App() {
 
     return (
         <div className="page">
-            <h1 className="page-title">
-                Welcome to the Star Album!<br />
-                A place to store and share all your photos of Stars!
-            </h1>
-
+            <h1 className="page-title">✨ Star Album</h1>
+            <h2>Welcome to the Star party!</h2>
+            <p>{message}</p>
         </div>
     );
 }
+
+export default App;

@@ -39,7 +39,7 @@ public class GreetingResource {
     @Path("/personalized/{name}")
     @Produces(MediaType.TEXT_PLAIN)
     public String personalizedHello(@PathParam("name") String name) {
-        return "Hello, " + name + "! Welcome to Quarkus. You shall Love it here. I demand it :)";
+        return "Come join the star party!";
     }
 
     // POST endpoint that receives JSON
@@ -48,6 +48,6 @@ public class GreetingResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.TEXT_PLAIN)
     public String personalizedHelloPost(Person p) {
-        return "Hello, " + p.getFirst() + " " + p.getLast() + "! This was a POST request.";
+        return "Welcome To the Stars, " + "! This Is the place to host and store your images of the stars!.";
     }
 }
