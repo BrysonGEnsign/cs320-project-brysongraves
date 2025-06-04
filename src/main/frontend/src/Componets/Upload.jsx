@@ -2,44 +2,38 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { API_URL } from '../config'; // VITE_API_URL
 
-export default function Upload({ onAddPhoto, user }) {
+export default function Upload({ onAddPhoto }) {
     const [file, setFile] = useState(null);
     const [photoName, setPhotoName] = useState('');
     const [albumName, setAlbumName] = useState('');
     const [error, setError] = useState('');
     const navigate = useNavigate();
 
-    // Only letters a–z and numbers 0–9
     const isAlphanumeric = (str) => /^[a-zA-Z0-9]+$/.test(str);
-
-    // Only .jpg / .jpeg / .png
     const isValidFileType = (file) => {
         if (!file || !file.name) return false;
         const ext = file.name.split('.').pop().toLowerCase();
         return ext === 'jpg' || ext === 'jpeg' || ext === 'png';
     };
 
-    const handleFileUpload = (e) => {
-        const chosenFile = e.target.files[0];
-        setFile(chosenFile);
+    const handleFileChange = (e) => {
+        setFile(e.target.files[0]);
         setError('');
     };
 
     const handleUpload = () => {
-        // 1) Ensure a file is selected
+        // 1) Validate
         if (!file) {
             setError('Please choose a photo file.');
             return;
         }
-
-        // 2) Ensure both names are nonempty
         if (!photoName || !albumName) {
             setError('Photo Name and Album Name are required.');
             return;
         }
-
-        // 3) Validate both fields contain only letters/numbers
         if (!isAlphanumeric(photoName)) {
             setError('Photo Name may only contain letters (a–z) and numbers (0–9).');
             return;
@@ -48,36 +42,61 @@ export default function Upload({ onAddPhoto, user }) {
             setError('Album Name may only contain letters (a–z) and numbers (0–9).');
             return;
         }
-
-        // 4) Validate file extension
         if (!isValidFileType(file)) {
             setError('Only .jpg and .png files are allowed.');
             return;
         }
 
-        // If validation passes, clear any existing error
         setError('');
+        // 2) Read as Base64
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+            const dataUrl = reader.result;
+            if (typeof dataUrl !== 'string') {
+                setError('Could not read file.');
+                return;
+            }
 
-        // Build the newPhoto object and pass it up
-        const newPhoto = {
-            src: URL.createObjectURL(file),
-            name: photoName,
-            album: albumName
+            const base64Data = dataUrl.split(',')[1];
+
+            const payload = {
+                name: photoName.trim(),
+                album: albumName.trim(),
+                fileType: file.type,
+                base64Data: base64Data,
+            };
+
+            try {
+                const res = await axios.post(`${API_URL}/photos`, payload, {
+                    headers: { 'Content-Type': 'application/json' },
+                });
+
+                // Add photo to frontend state
+                onAddPhoto({
+                    id: res.data.id,
+                    name: res.data.name,
+                    album: res.data.album,
+                    src: res.data.url,
+                    createdAt: res.data.createdAt,
+                });
+
+                navigate('/albums');
+            } catch (err) {
+                console.error(err);
+                setError('Upload failed. Please try again.');
+            }
         };
 
-        onAddPhoto(newPhoto);
-        navigate('/albums');
+        reader.readAsDataURL(file);
     };
 
     return (
         <div className="page">
             <h2>Upload a Star Photo</h2>
-
             <input
                 type="file"
                 accept=".jpg,.jpeg,.png"
-                onChange={handleFileUpload}
-                disabled={false}
+                onChange={handleFileChange}
             />
 
             <input
