@@ -49,7 +49,7 @@ function App() {
     return (
         <div className="page">
             <h1 className="page-title">✨ Star Album</h1>
-            <h2>Message from the backend:</h2>
+            <h2>Welcome to the Star party!</h2>
             <p>{message}</p>
         </div>
     );

@@ -1,88 +1,87 @@
-import React, { useState, useEffect } from 'react';
-import { useAuthenticator } from '@aws-amplify/ui-react';
-import { del } from '@aws-amplify/api';
-import Upload from './Upload';
+// AlbumPage.jsx
+import { useState } from 'react';
 import './Album.css';
 
-const AlbumPage = () => {
-    const [photos, setPhotos] = useState([
-        {
-            id: '1',
-            url: '/assets/Stars1.png',
-            title: 'Star Field 1'
-        },
-        {
-            id: '2',
-            url: '/assets/Stars2.png',
-            title: 'Star Field 2'
-        },
-        {
-            id: '3',
-            url: '/assets/Stars3.png',
-            title: 'Star Field 3'
-        }
-    ]);
+export default function AlbumPage({
+                                      uploadedPhotos = [],
+                                      onDeletePhoto,
+                                      onUpdatePhotoName,  // <-- new prop
+                                  }) {
+    const defaultImages = [
+        { src: '/assets/Stars1.png', name: 'Stars 1' },
+        { src: '/assets/Stars2.png', name: 'Stars 2' },
+        { src: '/assets/Stars3.png', name: 'Stars 3' },
+    ];
 
-    const user = { username: 'test-user' }; // temp dummy value
 
-    const deletePhotoFromDatabase = async (photoId) => {
-        try {
-            await del('PhotoAPI', `/photos/${photoId}`);
-        } catch (error) {
-            console.error('Error deleting photo:', error);
-            throw error;
-        }
-    };
-
-    const handleAddPhoto = (newPhoto) => {
-        // Keep only the base photos (first 3) and add the new photo
-        const basePhotos = photos.slice(0, 3);
-        setPhotos([...basePhotos, newPhoto]);
-    };
-
-    const handleDeletePhoto = async (photoId) => {
-        try {
-            // Don't allow deletion of base photos
-            if (photoId === '1' || photoId === '2' || photoId === '3') {
-                return;
-            }
-
-            // Delete from database
-            await deletePhotoFromDatabase(photoId);
-
-            // Update local state
-            setPhotos(prevPhotos => prevPhotos.filter(photo => photo.id !== photoId));
-        } catch (error) {
-            console.error('Error deleting photo:', error);
-        }
-    };
+    const [editingIndex, setEditingIndex] = useState(null);
+    const [tempName, setTempName] = useState('');
 
     return (
         <div className="album-page">
-            <h1>My Photo Album</h1>
-            <Upload onAddPhoto={handleAddPhoto} user={user} />
+            <h2>Your Star Album</h2>
             <div className="album-grid">
-                {photos.map((photo) => (
-                    <div key={photo.id} className="album-card">
-                        <img
-                            src={photo.url}
-                            alt={photo.title}
-                            className="album-photo"
-                        />
-                        <span className="album-name">{photo.title}</span>
-                        {photo.id !== '1' && photo.id !== '2' && photo.id !== '3' && (
-                            <button
-                                onClick={() => handleDeletePhoto(photo.id)}
-                                className="delete-button"
-                            >
-                                Delete
-                            </button>
+                {/* 1) Default images (no edit/delete) */}
+                {defaultImages.map((photo, idx) => (
+                    <div key={`default-${idx}`} className="album-card">
+                        <img src={photo.src} alt={photo.name} className="album-photo" />
+                        <p>{photo.name}</p>
+                    </div>
+                ))}
+
+                {/* 2) Uploaded photos with Edit/Save/Cancel/Delete */}
+                {uploadedPhotos.map((photo, idx) => (
+                    <div key={`upload-${idx}`} className="album-card">
+                        <img src={photo.src} alt={photo.name} className="album-photo" />
+
+                        {editingIndex === idx ? (
+                            /* --- Editing mode: show text input + Save/Cancel buttons --- */
+                            <>
+                                <input
+                                    type="text"
+                                    value={tempName}
+                                    onChange={(e) => setTempName(e.target.value)}
+                                    style={{ marginBottom: '0.5rem' }}
+                                />
+                                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                    <button
+                                        onClick={() => {
+                                            // Call the callback to update the photo’s name in parent state:
+                                            onUpdatePhotoName(idx, tempName.trim());
+                                            setEditingIndex(null);
+                                        }}
+                                    >
+                                        Save
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setEditingIndex(null);
+                                        }}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            /* --- View mode: show name + Edit/Delete buttons --- */
+                            <>
+                                <p>{photo.name}</p>
+                                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                    <button
+                                        onClick={() => {
+                                            setEditingIndex(idx);
+                                            setTempName(photo.name);
+                                        }}
+                                    >
+                                        Edit
+                                    </button>
+                                    <button onClick={() => onDeletePhoto(photo)}>🗑️ Delete</button>
+                                </div>
+                            </>
                         )}
                     </div>
                 ))}
             </div>
         </div>
     );
-};
-
-export default AlbumPage;
+}

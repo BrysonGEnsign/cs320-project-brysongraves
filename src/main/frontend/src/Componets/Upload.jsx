@@ -1,130 +1,108 @@
+// src/Componets/Upload.jsx
+
 import { useState } from 'react';
-import { uploadData, getUrl } from 'aws-amplify/storage';
-import { post } from 'aws-amplify/api';
-import { v4 as uuidv4 } from 'uuid';
-import './Upload.css';
+import { useNavigate } from 'react-router-dom';
 
-const Upload = ({ onAddPhoto, user }) => {
+export default function Upload({ onAddPhoto, user }) {
+    const [file, setFile] = useState(null);
     const [photoName, setPhotoName] = useState('');
-    const [uploading, setUploading] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState(0);
+    const [albumName, setAlbumName] = useState('');
     const [error, setError] = useState('');
+    const navigate = useNavigate();
 
-    const isValidName = (name) => /^[a-zA-Z0-9]+$/.test(name);
+    // Only letters a–z and numbers 0–9
+    const isAlphanumeric = (str) => /^[a-zA-Z0-9]+$/.test(str);
+
+    // Only .jpg / .jpeg / .png
     const isValidFileType = (file) => {
-        const allowedExtensions = ['jpg', 'jpeg', 'png'];
+        if (!file || !file.name) return false;
         const ext = file.name.split('.').pop().toLowerCase();
-        return allowedExtensions.includes(ext);
+        return ext === 'jpg' || ext === 'jpeg' || ext === 'png';
     };
 
-    const savePhotoToDatabase = async (photoDetails) => {
-        try {
-            const response = await post({
-                apiName: 'PhotoAPI',
-                path: '/photos',
-                options: {
-                    body: {
-                        id: photoDetails.id,
-                        url: photoDetails.url,
-                        title: photoDetails.title,
-                        userId: user?.username || 'anonymous',
-                        timestamp: new Date().toISOString()
-                    }
-                }
-            });
-            return response;
-        } catch (error) {
-            console.error('Error saving photo to database:', error);
-            throw error;
-        }
+    const handleFileUpload = (e) => {
+        const chosenFile = e.target.files[0];
+        setFile(chosenFile);
+        setError('');
     };
 
-    const handleFileUpload = async (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        // Validate title and file type
-        if (!isValidName(photoName)) {
-            setError('Name must contain only letters and numbers (a-z, 0-9)');
+    const handleUpload = () => {
+        // 1) Ensure a file is selected
+        if (!file) {
+            setError('Please choose a photo file.');
             return;
         }
 
+        // 2) Ensure both names are nonempty
+        if (!photoName || !albumName) {
+            setError('Photo Name and Album Name are required.');
+            return;
+        }
+
+        // 3) Validate both fields contain only letters/numbers
+        if (!isAlphanumeric(photoName)) {
+            setError('Photo Name may only contain letters (a–z) and numbers (0–9).');
+            return;
+        }
+        if (!isAlphanumeric(albumName)) {
+            setError('Album Name may only contain letters (a–z) and numbers (0–9).');
+            return;
+        }
+
+        // 4) Validate file extension
         if (!isValidFileType(file)) {
             setError('Only .jpg and .png files are allowed.');
             return;
         }
 
-        try {
-            setUploading(true);
-            setError('');
-            setUploadProgress(0);
+        // If validation passes, clear any existing error
+        setError('');
 
-            const photoId = uuidv4();
-            const fileExtension = file.name.split('.').pop().toLowerCase();
-            const key = `photos/${photoId}.${fileExtension}`;
+        // Build the newPhoto object and pass it up
+        const newPhoto = {
+            src: URL.createObjectURL(file),
+            name: photoName,
+            album: albumName
+        };
 
-            await uploadData({
-                key: key,
-                data: file,
-                options: {
-                    contentType: file.type,
-                    accessLevel: 'public'
-                }
-            });
-
-
-            const { url } = await getUrl({
-                key: key,
-                options: {
-                    accessLevel: 'public',
-                    validateObjectExistence: false
-                }
-            });
-
-            const photoDetails = {
-                id: photoId,
-                url: url,
-                title: photoName
-            };
-
-            await savePhotoToDatabase(photoDetails);
-            onAddPhoto(photoDetails);
-
-            setPhotoName('');
-            event.target.value = '';
-        } catch (error) {
-            console.error('Upload error:', error);
-            setError('Upload failed. Check the console for details.');
-        } finally {
-            setUploading(false);
-            setUploadProgress(0);
-        }
+        onAddPhoto(newPhoto);
+        navigate('/albums');
     };
 
     return (
-        <div className="upload-container">
+        <div className="page">
+            <h2>Upload a Star Photo</h2>
+
+            <input
+                type="file"
+                accept=".jpg,.jpeg,.png"
+                onChange={handleFileUpload}
+                disabled={false}
+            />
+
             <input
                 type="text"
-                placeholder="Photo Name (a-z, 0-9 only)"
+                placeholder="Photo Name"
                 value={photoName}
-                onChange={(e) => setPhotoName(e.target.value)}
-                disabled={uploading}
-                className="photo-name-input"
+                onChange={(e) => {
+                    setPhotoName(e.target.value);
+                    setError('');
+                }}
             />
-            <label className="upload-button" htmlFor="file-upload">
-                {uploading ? `Uploading... ${Math.round(uploadProgress)}%` : 'Upload Photo'}
-                <input
-                    id="file-upload"
-                    type="file"
-                    accept=".jpg,.jpeg,.png"
-                    onChange={handleFileUpload}
-                    disabled={uploading}
-                    style={{ display: 'none' }}
-                />
-            </label>
-            {error && <p className="error-message">{error}</p>}
+
+            <input
+                type="text"
+                placeholder="Album Name"
+                value={albumName}
+                onChange={(e) => {
+                    setAlbumName(e.target.value);
+                    setError('');
+                }}
+            />
+
+            {error && <p style={{ color: 'red' }}>{error}</p>}
+
+            <button onClick={handleUpload}>Upload</button>
         </div>
     );
-};
-
-export default Upload;
+}
