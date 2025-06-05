@@ -13,7 +13,7 @@
     "env": {
       "Type": "String"
     },
-    "s3Key": {
+    "s3Ke`y": {
       "Type": "String"
     },
     "storagedynamotableName": {

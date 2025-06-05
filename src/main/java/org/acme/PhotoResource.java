@@ -9,7 +9,6 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
 @Path("/photos")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -21,17 +20,6 @@ public class PhotoResource {
     @Context
     UriInfo uriInfo;
 
-    /**
-     * Create a new photo.
-     *
-     * Request JSON must include:
-     * {
-     *   "name": "MyPhoto",
-     *   "album": "Vacation2025",
-     *   "fileType": "image/png",
-     *   "base64Data": "<Base64-encoded image bytes>"
-     * }
-     */
     @POST
     @Transactional
     public Response createPhoto(PhotoUploadRequest request) {
@@ -40,12 +28,13 @@ public class PhotoResource {
                 || request.album == null || request.album.isBlank()
                 || request.fileType == null || request.fileType.isBlank()
                 || request.base64Data == null || request.base64Data.isBlank()) {
+
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("error", "name, album, fileType, and base64Data are required"))
                     .build();
         }
 
-        // 2) Decode Base64 into bytes
+        // 2) Decode Base64 → byte[]
         byte[] fileBytes;
         try {
             fileBytes = Base64.getDecoder().decode(request.base64Data);
@@ -55,9 +44,9 @@ public class PhotoResource {
                     .build();
         }
 
-        // 3) Upload to S3
-        ByteArrayInputStream stream = new ByteArrayInputStream(fileBytes);
-        String key = s3Service.uploadFile(stream, fileBytes.length, request.fileType);        String url = s3Service.getFileUrl(key);
+        // 3) Upload to S3 (using our new two-arg method)
+        String key = s3Service.uploadFile(fileBytes, request.fileType);
+        String url = s3Service.getFileUrl(key);
 
         // 4) Persist in DB
         Photo photo = new Photo(request.name.trim(), request.album.trim(), key, url);
@@ -75,7 +64,6 @@ public class PhotoResource {
         UriBuilder builder = uriInfo.getAbsolutePathBuilder().path(photo.id.toString());
         return Response.created(builder.build()).entity(dto).build();
     }
-
     /**
      * List all photos.
      * GET /photos
