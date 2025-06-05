@@ -1,38 +1,18 @@
 package org.acme;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
-import jakarta.persistence.*;
-import java.time.Instant;
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 
 @Entity
-@Table(name = "photos")
-public class Photo extends PanacheEntityBase {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    public Long id;
+public class Photo extends PanacheEntity {
+    // PanacheEntity already provides: public Long id;
 
-    @Column(nullable = false)
-    public String name;
+    @Column(length = 255, nullable = false)
+    public String title;
 
-    @Column(nullable = false)
-    public String album;
-
-    @Column(nullable = false, unique = true)
-    public String s3Key;
-
-    @Column(nullable = false)
-    public String url;
-
-    @Column(nullable = false)
-    public Instant createdAt;
-
-    public Photo() { }
-
-    public Photo(String name, String album, String s3Key, String url) {
-        this.name = name;
-        this.album = album;
-        this.s3Key = s3Key;
-        this.url = url;
-        this.createdAt = Instant.now();
-    }
+    // “body” can hold a larger amount of text—adjust length as needed
+    @Column(length = 10_000, nullable = false)
+    public String body;
 }
