@@ -1,127 +1,94 @@
 // src/Componets/Upload.jsx
-
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { API_URL } from '../config'; // VITE_API_URL
+import { API_URL } from '../config.jsx';
+import './Upload.css';
 
-export default function Upload({ onAddPhoto }) {
-    const [file, setFile] = useState(null);
-    const [photoName, setPhotoName] = useState('');
-    const [albumName, setAlbumName] = useState('');
+export default function Upload() {
+    const [title, setTitle] = useState('');
+    const [body, setBody] = useState('');
     const [error, setError] = useState('');
     const navigate = useNavigate();
+    const API_BASE = API_URL;
 
-    const isAlphanumeric = (str) => /^[a-zA-Z0-9]+$/.test(str);
-    const isValidFileType = (file) => {
-        if (!file || !file.name) return false;
-        const ext = file.name.split('.').pop().toLowerCase();
-        return ext === 'jpg' || ext === 'jpeg' || ext === 'png';
-    };
+    // A-Z, a-z, and 0-9 only (no spaces, no punctuation)
+    const ALPHANUMERIC_REGEX = /^[A-Za-z0-9]+$/;
 
-    const handleFileChange = (e) => {
-        setFile(e.target.files[0]);
-        setError('');
-    };
+    const handleSubmit = async () => {
+        // 1) Check that both fields are non-empty
+        if (!title.trim() || !body.trim()) {
+            setError('Both title and body are required.');
+            return;
+        }
 
-    const handleUpload = () => {
-        // 1) Validate
-        if (!file) {
-            setError('Please choose a photo file.');
+        // 2) Validate against /^[A-Za-z0-9]+$/
+        if (!ALPHANUMERIC_REGEX.test(title.trim())) {
+            setError('Title may only contain letters (a–z, A–Z) and numbers (0–9).');
             return;
         }
-        if (!photoName || !albumName) {
-            setError('Photo Name and Album Name are required.');
-            return;
-        }
-        if (!isAlphanumeric(photoName)) {
-            setError('Photo Name may only contain letters (a–z) and numbers (0–9).');
-            return;
-        }
-        if (!isAlphanumeric(albumName)) {
-            setError('Album Name may only contain letters (a–z) and numbers (0–9).');
-            return;
-        }
-        if (!isValidFileType(file)) {
-            setError('Only .jpg and .png files are allowed.');
+        if (!ALPHANUMERIC_REGEX.test(body.trim())) {
+            setError('Body may only contain letters (a–z, A–Z) and numbers (0–9).');
             return;
         }
 
         setError('');
-        // 2) Read as Base64
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-            const dataUrl = reader.result;
-            if (typeof dataUrl !== 'string') {
-                setError('Could not read file.');
+
+        // 3) POST to /photos
+        try {
+            const res = await fetch(`${API_BASE}/photos`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: title.trim(),
+                    body: body.trim(),
+                }),
+            });
+
+            if (!res.ok) {
+                setError(`Server returned an error: ${res.status}`);
                 return;
             }
 
-            const base64Data = dataUrl.split(',')[1];
-
-            const payload = {
-                name: photoName.trim(),
-                album: albumName.trim(),
-                fileType: file.type,
-                base64Data: base64Data,
-            };
-
-            try {
-                const res = await axios.post(`${API_URL}/photos`, payload, {
-                    headers: { 'Content-Type': 'application/json' },
-                });
-
-                // Add photo to frontend state
-                onAddPhoto({
-                    id: res.data.id,
-                    name: res.data.name,
-                    album: res.data.album,
-                    src: res.data.url,
-                    createdAt: res.data.createdAt,
-                });
-
-                navigate('/albums');
-            } catch (err) {
-                console.error(err);
-                setError('Upload failed. Please try again.');
-            }
-        };
-
-        reader.readAsDataURL(file);
+            // On success, redirect back to /albums
+            navigate('/albums');
+        } catch (e) {
+            console.error('Upload error:', e);
+            setError('Network error. Please try again.');
+        }
     };
 
     return (
         <div className="page">
-            <h2>Upload a Star Photo</h2>
-            <input
-                type="file"
-                accept=".jpg,.jpeg,.png"
-                onChange={handleFileChange}
-            />
+            <h2>Create a New Text Record</h2>
+            <div className="upload-container">
+                <input
+                    type="text"
+                    placeholder="Title (A-Z, 0-9 only)"
+                    className="photo-name-input"
+                    value={title}
+                    onChange={(e) => {
+                        setTitle(e.target.value);
+                        setError('');
+                    }}
+                />
 
-            <input
-                type="text"
-                placeholder="Photo Name"
-                value={photoName}
-                onChange={(e) => {
-                    setPhotoName(e.target.value);
-                    setError('');
-                }}
-            />
+                <textarea
+                    placeholder="Body (A-Z, 0-9 only)"
+                    className="photo-name-input"
+                    rows={4}
+                    value={body}
+                    onChange={(e) => {
+                        setBody(e.target.value);
+                        setError('');
+                    }}
+                ></textarea>
 
-            <input
-                type="text"
-                placeholder="Album Name"
-                value={albumName}
-                onChange={(e) => {
-                    setAlbumName(e.target.value);
-                    setError('');
-                }}
-            />
+                {error && <p className="error-message">{error}</p>}
 
-            {error && <p style={{ color: 'red' }}>{error}</p>}
-
-            <button onClick={handleUpload}>Upload</button>
+                <button className="upload-button" onClick={handleSubmit}>
+                    Create
+                </button>
+            </div>
         </div>
     );
 }

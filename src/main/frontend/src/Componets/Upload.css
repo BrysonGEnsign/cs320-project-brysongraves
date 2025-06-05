@@ -1,10 +1,14 @@
+/* src/Componets/Upload.css */
+
 .upload-container {
-    margin: 20px 0;
+    margin: 2rem auto;
+    max-width: 500px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
 }
 
 .upload-button {
+    margin-top: 1rem;
     padding: 10px 20px;
     background-color: #4CAF50;
     color: white;
@@ -12,27 +16,25 @@
     border-radius: 5px;
     cursor: pointer;
     font-size: 16px;
-    transition: background-color 0.3s;
+    transition: background-color 0.3s ease;
 }
 
 .upload-button:hover {
     background-color: #45a049;
 }
 
-.upload-button:disabled {
-    background-color: #cccccc;
-    cursor: not-allowed;
-}
 .photo-name-input {
     padding: 0.5rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
     font-size: 1rem;
     border: 1px solid #ccc;
     border-radius: 6px;
-    display: block;
+    background-color: #f5f5f5;
+    color: #111;
 }
 
 .error-message {
     color: red;
-    margin-top: 0.5rem;
+    margin-top: -0.5rem;
+    margin-bottom: 0.5rem;
 }
