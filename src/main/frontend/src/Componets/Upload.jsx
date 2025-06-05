@@ -67,7 +67,7 @@ export default function Upload({ onAddPhoto }) {
             };
 
             try {
-                const res = await axios.post(`${API_URL}photos`, payload, {
+                const res = await axios.post(`${API_URL}/photos`, payload, {
                     headers: { 'Content-Type': 'application/json' },
                 });
 
