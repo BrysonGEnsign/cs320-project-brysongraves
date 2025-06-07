@@ -9,7 +9,7 @@ import Navbar from './Navbar';
 function SignIn({ signOut, user }) {
     return (
         <>
-            <Navbar />
+
             <div className="p-4">
                 <h1 className="text-2xl font-bold mb-4 text-white">Welcome, {user.username}!</h1>
                 <button

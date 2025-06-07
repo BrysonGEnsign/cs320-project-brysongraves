@@ -48,6 +48,6 @@ public class GreetingResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.TEXT_PLAIN)
     public String personalizedHelloPost(Person p) {
-        return "Welcome To the Stars, " + "! This Is the place to host and store your images of the stars!.";
+        return "Welcome To the Stars, " + "! This Is the place to host and store your stories of the stars!.";
     }
 }
