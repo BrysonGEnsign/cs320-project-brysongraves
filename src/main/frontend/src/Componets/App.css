@@ -39,3 +39,6 @@
 .album-card button:hover {
   background-color: #234ecc;
 }
+.page h1, .page h2, .page p {
+  color: white;
+}

@@ -1,4 +1,5 @@
-// src/Componets/AlbumPage.jsx
+// src/Componets/AlbumPage.jsx This is where I did the album page. Got rid of the photos though so now
+// its just text stories that get stayed here.
 import React, { useState, useEffect } from 'react';
 import './Album.css';
 

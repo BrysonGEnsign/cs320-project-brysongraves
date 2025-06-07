@@ -1,4 +1,6 @@
 package org.acme;
+// this one is where the magic happens for the crud oprations. Mostly im using it to get and list the things
+// but it also handles creating and deleting from database
 
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;

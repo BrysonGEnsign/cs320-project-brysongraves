@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_URL } from "../config.jsx";
 import './App.css';
+// This is the home page landing.
 
 function App() {
     const [message, setMessage] = useState("");

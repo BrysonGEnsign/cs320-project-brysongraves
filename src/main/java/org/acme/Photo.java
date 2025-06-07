@@ -1,5 +1,5 @@
 package org.acme;
-
+//so yeah this was gonna be the base photo class but now its just called photo when it just stores two strings
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 
 import jakarta.persistence.Column;

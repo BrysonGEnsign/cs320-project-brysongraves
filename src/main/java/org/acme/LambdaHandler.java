@@ -1,5 +1,5 @@
 package org.acme;
-
+// Yeah this is just an artifact of me trying to fix stuff. Im actually pretty confident it does nothing but my code mostly works right now so it stays
 import io.quarkus.amazon.lambda.runtime.QuarkusStreamHandler;
 
 /**
